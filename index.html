@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="am" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አማርኛ የህክምና AI ረዳት | Amharic Medical AI</title>
+    <!-- Boxicons for Modern Icons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon"><i class='bx bx-pulse'></i></div>
+                <h1 class="logo-text">ጤና<span>AI</span></h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="chat-panel">
+                    <i class='bx bx-bot'></i>
+                    <span>AI ረዳት (AI Assistant)</span>
+                </a>
+                <a href="#" class="nav-item" data-target="explorer-panel">
+                    <i class='bx bx-book-heart'></i>
+                    <span>የበሽታ ማውጫ (Directory)</span>
+                </a>
+                <a href="#" class="nav-item" data-target="settings-panel">
+                    <i class='bx bx-cog'></i>
+                    <span>ማስተካከያ (Settings)</span>
+                </a>
+            </nav>
+
+            <div class="dataset-stats">
+                <div class="stat-card">
+                    <i class='bx bx-data'></i>
+                    <div class="stat-info">
+                        <span class="stat-value" id="total-diseases">0</span>
+                        <span class="stat-label">በሽታዎች (Diseases)</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Header -->
+            <header class="top-header">
+                <h2>የተላላፊ በሽታዎች አርቴፊሻል ኢንተለጀንስ ረዳት</h2>
+                <div class="header-actions">
+                    <button class="icon-btn theme-toggle" id="theme-toggle" title="Toggle Theme">
+                        <i class='bx bx-moon'></i>
+                    </button>
+                    <div class="status-badge offline" id="ai-status">
+                        <span class="pulse"></span>
+                        <span class="status-text">ከመስመር ውጭ AI (Offline)</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Chat Panel -->
+            <section class="panel active-panel" id="chat-panel">
+                <div class="chat-container">
+                    <div class="chat-history" id="chat-history">
+                        <!-- Welcome Message -->
+                        <div class="message ai-message">
+                            <div class="avatar"><i class='bx bx-bot'></i></div>
+                            <div class="message-content">
+                                <h3>ሰላም! እኔ የጤና AI ረዳት ነኝ።</h3>
+                                <p>ስለ ተላላፊ በሽታዎች፣ ምልክቶች፣ መንስኤዎች እና የህክምና አማራጮች መረጃ መስጠት እችላለሁ። ምን ልርዳዎ?</p>
+                                <div class="suggestion-chips">
+                                    <button class="chip" onclick="app.setQuery('የኮሌራ ምልክቶች ምንድን ናቸው?')">የኮሌራ ምልክቶች ምንድን ናቸው?</button>
+                                    <button class="chip" onclick="app.setQuery('ትኩሳት እና የሆድ ቁርጠት ምንድነው?')">ትኩሳት እና የሆድ ቁርጠት ምንድነው?</button>
+                                    <button class="chip" onclick="app.setQuery('የኤድስ ህክምና አማራጮች')">የኤድስ ህክምና አማራጮች</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <div class="input-wrapper">
+                            <input type="text" id="chat-input" placeholder="ስለ በሽታ ወይም ምልክቶች ይጠይቁ... (Ask about diseases or symptoms...)" autocomplete="off">
+                            <button id="send-btn" class="send-btn"><i class='bx bx-send'></i></button>
+                        </div>
+                        <div class="search-context-indicator" id="context-indicator">
+                            <i class='bx bx-info-circle'></i> <span>የተገኘ መረጃ: <strong id="context-count">0</strong> በሽታዎች</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Explorer Panel -->
+            <section class="panel" id="explorer-panel">
+                <div class="explorer-container">
+                    <div class="explorer-header">
+                        <div class="search-box">
+                            <i class='bx bx-search'></i>
+                            <input type="text" id="directory-search" placeholder="በሽታ ፈልግ... (Search disease...)">
+                        </div>
+                        <div class="filter-box">
+                            <select id="category-filter">
+                                <option value="all">ሁሉም ምድቦች (All Categories)</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="disease-grid" id="disease-grid">
+                        <!-- Disease Cards Populated Dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Panel -->
+            <section class="panel" id="settings-panel">
+                <div class="settings-container">
+                    <div class="settings-card glass-panel">
+                        <h3><i class='bx bxl-google'></i> Gemini API Integration (RAG Mode)</h3>
+                        <p class="settings-desc">Enable Advanced Generative AI by providing your Google Gemini API Key. When enabled, the system will search your offline Amharic dataset and send the matching records to Gemini to generate highly fluent and professional Amharic responses.</p>
+                        
+                        <div class="form-group">
+                            <label for="api-key">Gemini API Key</label>
+                            <div class="input-with-icon">
+                                <i class='bx bx-key'></i>
+                                <input type="password" id="api-key" placeholder="Enter your Gemini API Key">
+                            </div>
+                            <small class="help-text">Your key is stored locally in your browser and is never sent to our servers.</small>
+                        </div>
+                        
+                        <div class="toggle-group">
+                            <label class="switch">
+                                <input type="checkbox" id="enable-rag">
+                                <span class="slider round"></span>
+                            </label>
+                            <div class="toggle-label">
+                                <strong>Enable Online Generation</strong>
+                                <span>Use Gemini to compose answers instead of offline templates.</span>
+                            </div>
+                        </div>
+
+                        <button id="save-settings" class="primary-btn mt-20"><i class='bx bx-save'></i> ማስቀመጫ (Save Settings)</button>
+                    </div>
+                    
+                    <div class="settings-card glass-panel mt-20">
+                        <h3><i class='bx bx-info-circle'></i> ስለ ሲስተሙ (About)</h3>
+                        <p>This system uses a curated Amharic dataset of 431 infectious diseases. It employs semantic TF-IDF scoring in JavaScript to find the most relevant conditions based on symptom or keyword queries.</p>
+                        <p><strong>Dataset File:</strong> <code>dataset.json</code></p>
+                        <p><strong>Offline Mode:</strong> Fully functional offline using structured templates.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Disease Details Modal -->
+    <div class="modal" id="disease-modal">
+        <div class="modal-content glass-panel">
+            <span class="close-modal"><i class='bx bx-x'></i></span>
+            <div class="modal-header">
+                <span class="category-badge" id="modal-category">Category</span>
+                <h2 id="modal-title">Disease Name</h2>
+            </div>
+            <div class="modal-body">
+                <div class="detail-group">
+                    <h4><i class='bx bx-virus'></i> መንስኤ (Cause)</h4>
+                    <p id="modal-cause"></p>
+                </div>
+                <div class="detail-group">
+                    <h4><i class='bx bx-thermometer'></i> ምልክቶች (Symptoms)</h4>
+                    <p id="modal-symptoms"></p>
+                </div>
+                <div class="detail-group">
+                    <h4><i class='bx bx-plus-medical'></i> ህክምና (Treatment)</h4>
+                    <p id="modal-treatment"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
